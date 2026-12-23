@@ -37,8 +37,23 @@
         <activity android:name=".ui.property.LocationPickerActivity" />
         <activity android:name=".ui.property.MyPropertiesActivity" />
 
+        <activity android:name=".ui.tender.TenderDetailActivity" />
+        <activity android:name=".ui.tender.TenderFormActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.tender.ShortlistActivity" />
+        <activity android:name=".ui.tender.MyBidsActivity" />
+
         <activity android:name=".ui.account.VerificationActivity" />
         <activity android:name=".ui.account.EditProfileActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.account.ChangePasswordActivity" android:windowSoftInputMode="adjustResize" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

@@ -18,6 +18,8 @@ import com.aqarcom.app.ui.common.Labels;
 import com.aqarcom.app.ui.common.Ui;
 import com.aqarcom.app.ui.property.MyPropertiesActivity;
 import com.aqarcom.app.ui.property.PropertyFormActivity;
+import com.aqarcom.app.ui.tender.MyBidsActivity;
+import com.aqarcom.app.ui.tender.TenderFormActivity;
 import com.google.android.material.button.MaterialButton;
 
 public class MainActivity extends BaseActivity {
@@ -57,7 +59,11 @@ public class MainActivity extends BaseActivity {
             button(getString(R.string.my_properties), () -> startActivity(new Intent(this, MyPropertiesActivity.class)));
             button(getString(R.string.add_property), () -> startActivity(new Intent(this, PropertyFormActivity.class)));
         }
+        if (TokenManager.Roles.PROJECT_OWNER.equals(u.role)) {
+            button(getString(R.string.new_tender), () -> startActivity(new Intent(this, TenderFormActivity.class)));
+        }
         if (TokenManager.Roles.CONTRACTOR.equals(u.role)) {
+            button(getString(R.string.my_bids), () -> startActivity(new Intent(this, MyBidsActivity.class)));
             button(getString(R.string.verification), () -> startActivity(new Intent(this, VerificationActivity.class)));
         }
         button(getString(R.string.logout), () -> AuthRouter.logout(this));
