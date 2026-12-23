@@ -16,6 +16,8 @@ import com.aqarcom.app.ui.auth.AuthRouter;
 import com.aqarcom.app.ui.base.BaseActivity;
 import com.aqarcom.app.ui.common.Labels;
 import com.aqarcom.app.ui.common.Ui;
+import com.aqarcom.app.ui.property.MyPropertiesActivity;
+import com.aqarcom.app.ui.property.PropertyFormActivity;
 import com.google.android.material.button.MaterialButton;
 
 public class MainActivity extends BaseActivity {
@@ -51,6 +53,10 @@ public class MainActivity extends BaseActivity {
         }
         button(getString(R.string.edit_profile), () -> startActivity(new Intent(this, EditProfileActivity.class)));
         button(getString(R.string.change_password), () -> startActivity(new Intent(this, ChangePasswordActivity.class)));
+        if (TokenManager.Roles.PROPERTY_OWNER.equals(u.role)) {
+            button(getString(R.string.my_properties), () -> startActivity(new Intent(this, MyPropertiesActivity.class)));
+            button(getString(R.string.add_property), () -> startActivity(new Intent(this, PropertyFormActivity.class)));
+        }
         if (TokenManager.Roles.CONTRACTOR.equals(u.role)) {
             button(getString(R.string.verification), () -> startActivity(new Intent(this, VerificationActivity.class)));
         }

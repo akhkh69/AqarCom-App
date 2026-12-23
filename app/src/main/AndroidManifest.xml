@@ -32,6 +32,11 @@
         <activity android:name=".ui.auth.PendingApprovalActivity" />
         <activity android:name=".ui.main.MainActivity" android:windowSoftInputMode="adjustPan" />
 
+        <activity android:name=".ui.property.PropertyDetailActivity" />
+        <activity android:name=".ui.property.PropertyFormActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.property.LocationPickerActivity" />
+        <activity android:name=".ui.property.MyPropertiesActivity" />
+
         <activity android:name=".ui.account.VerificationActivity" />
         <activity android:name=".ui.account.EditProfileActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.account.ChangePasswordActivity" android:windowSoftInputMode="adjustResize" />
