@@ -16,8 +16,12 @@ public abstract class ApiCallback<T> implements Callback<ApiResponse<T>> {
 
     @Override
     public void onResponse(Call<ApiResponse<T>> call, Response<ApiResponse<T>> response) {
-        if (response.isSuccessful() && response.body() != null && response.body().success) {
-            onSuccess(response.body().data, response.body().meta);
+        ApiResponse<T> body = response.body();
+        if (response.isSuccessful() && body != null && body.success) {
+            onSuccess(body.data, body.meta);
+        } else if (response.isSuccessful() && body != null && body.error != null) {
+            body.error.httpStatus = response.code();
+            onError(body.error);
         } else {
             onError(ErrorParser.parse(response));
         }
