@@ -36,8 +36,6 @@ import com.aqarcom.app.ui.tender.MyBidsActivity;
 import com.aqarcom.app.ui.tender.TenderFormActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import java.util.Objects;
-
 public class ProfileFragment extends Fragment {
     private FragmentProfileBinding b;
 
@@ -69,11 +67,9 @@ public class ProfileFragment extends Fragment {
         ApiClient.auth().me().enqueue(new ApiCallback<User>() {
             @Override public void onSuccess(User u, PageMeta meta) {
                 if (!isAdded()) return;
-                User old = TokenManager.get(requireContext()).getUser();
                 TokenManager.get(requireContext()).saveUser(u);
                 bind(u);
-
-                if (old != null && !Objects.equals(old.role, u.role)) requireActivity().recreate();
+                if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).onUserChanged(u);
             }
             @Override public void onError(ApiError e) { }
         });

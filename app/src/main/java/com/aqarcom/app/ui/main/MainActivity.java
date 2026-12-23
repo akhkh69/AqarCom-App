@@ -21,6 +21,8 @@ import com.aqarcom.app.ui.auth.LoginActivity;
 import com.aqarcom.app.ui.base.BaseActivity;
 import com.google.android.material.badge.BadgeDrawable;
 
+import java.util.Objects;
+
 public class MainActivity extends BaseActivity {
     public static final String EXTRA_TAB = "tab";
     public static final String TAB_TENDERS = "tenders";
@@ -28,12 +30,16 @@ public class MainActivity extends BaseActivity {
 
     private ActivityMainBinding b;
     private Fragment active;
+    private String builtRole;
+    private boolean recreating;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         b = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        User me = TokenManager.get(this).getUser();
+        builtRole = me == null ? null : me.role;
 
         boolean b2b = TokenManager.get(this).canSeeTenders();
         b.bottomNav.inflateMenu(b2b ? R.menu.bottom_nav_b2b : R.menu.bottom_nav_consumer);
@@ -65,12 +71,10 @@ public class MainActivity extends BaseActivity {
     private void refreshUser() {
         TokenManager tm = TokenManager.get(this);
         if (!tm.isLoggedIn()) return;
-        final User before = tm.getUser();
         ApiClient.auth().me().enqueue(new ApiCallback<User>() {
             @Override public void onSuccess(User u, PageMeta meta) {
                 tm.saveUser(u);
-                boolean b2bBefore = before != null && isB2b(before.role);
-                if (before != null && b2bBefore != isB2b(u.role)) recreate();
+                onUserChanged(u);
             }
 
             @Override public void onError(ApiError e) {
@@ -85,8 +89,12 @@ public class MainActivity extends BaseActivity {
         });
     }
 
-    private static boolean isB2b(String role) {
-        return TokenManager.Roles.PROJECT_OWNER.equals(role) || TokenManager.Roles.CONTRACTOR.equals(role) || TokenManager.Roles.ADMIN.equals(role);
+    public void onUserChanged(User u) {
+        if (recreating || isFinishing() || u == null) return;
+        if (!Objects.equals(builtRole, u.role)) {
+            recreating = true;
+            recreate();
+        }
     }
 
     public void selectTab(@IdRes int id) {
