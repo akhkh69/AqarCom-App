@@ -82,6 +82,7 @@ public class PropertyAdapter extends RecyclerView.Adapter<PropertyAdapter.VH> {
             v.tvDistance.setText(p.distanceMeters >= 1000 ? Fmt.number(p.distanceMeters / 1000.0) + " كم" : p.distanceMeters + " م");
         } else v.tvDistance.setVisibility(View.GONE);
 
+        v.tvFeatured.setVisibility(p.isFeatured ? View.VISIBLE : View.GONE);
         v.btnFavorite.setVisibility(p.isMine ? View.GONE : View.VISIBLE);
         v.btnFavorite.setImageResource(p.isFavorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
         v.btnFavorite.setOnClickListener(x -> listener.onToggleFavorite(p, h.getBindingAdapterPosition()));

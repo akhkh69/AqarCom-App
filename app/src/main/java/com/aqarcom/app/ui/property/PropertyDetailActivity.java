@@ -45,6 +45,7 @@ public class PropertyDetailActivity extends BaseActivity {
     private final ImagePagerAdapter pager = new ImagePagerAdapter();
     private Property property;
     private String id;
+    private FeaturedPayment featured;
 
     public static Intent intent(Context c, String id) {
         return new Intent(c, PropertyDetailActivity.class).putExtra(EXTRA_ID, id);
@@ -71,6 +72,9 @@ public class PropertyDetailActivity extends BaseActivity {
         b.btnEdit.setOnClickListener(v -> startActivity(PropertyFormActivity.editIntent(this, id)));
         b.btnDelete.setOnClickListener(v -> Ui.confirm(this, getString(R.string.delete_listing_title),
                 getString(R.string.delete_listing_message), getString(R.string.delete), this::delete));
+
+        featured = new FeaturedPayment(this, b.getRoot(), this::load);
+        b.btnFeature.setOnClickListener(v -> featured.start(id, b.btnFeature));
     }
 
     @Override
@@ -140,6 +144,10 @@ public class PropertyDetailActivity extends BaseActivity {
         b.btnFavorite.setVisibility(p.isMine ? View.GONE : View.VISIBLE);
         b.btnFavorite.setImageResource(p.isFavorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
 
+        b.tvFeatured.setVisibility(p.isFeatured ? View.VISIBLE : View.GONE);
+        if (p.isFeatured) b.tvFeatured.setText(p.isMine && p.featuredUntil != null
+                ? getString(R.string.featured_until, Fmt.date(p.featuredUntil)) : getString(R.string.featured_listing));
+        b.btnFeature.setVisibility(p.isMine && "active".equals(p.status) && !p.isFeatured ? View.VISIBLE : View.GONE);
         boolean canManage = p.isMine || isAdmin();
         b.groupOwnerActions.setVisibility(canManage ? View.VISIBLE : View.GONE);
         if (!"active".equals(p.status)) {
