@@ -2,79 +2,138 @@ package com.aqarcom.app.ui.main;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+
+import androidx.annotation.IdRes;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 
 import com.aqarcom.app.R;
+import com.aqarcom.app.data.model.ApiError;
+import com.aqarcom.app.data.model.MessageResult;
+import com.aqarcom.app.data.model.PageMeta;
 import com.aqarcom.app.data.model.User;
+import com.aqarcom.app.data.network.ApiCallback;
+import com.aqarcom.app.data.network.ApiClient;
 import com.aqarcom.app.data.network.TokenManager;
-import com.aqarcom.app.ui.account.ChangePasswordActivity;
-import com.aqarcom.app.ui.account.EditProfileActivity;
-import com.aqarcom.app.ui.account.VerificationActivity;
-import com.aqarcom.app.ui.auth.AuthRouter;
+import com.aqarcom.app.databinding.ActivityMainBinding;
+import com.aqarcom.app.ui.auth.LoginActivity;
 import com.aqarcom.app.ui.base.BaseActivity;
-import com.aqarcom.app.ui.common.Labels;
-import com.aqarcom.app.ui.common.Ui;
-import com.aqarcom.app.ui.property.MyPropertiesActivity;
-import com.aqarcom.app.ui.property.PropertyFormActivity;
-import com.aqarcom.app.ui.tender.MyBidsActivity;
-import com.aqarcom.app.ui.tender.TenderFormActivity;
-import com.google.android.material.button.MaterialButton;
+import com.google.android.material.badge.BadgeDrawable;
 
 public class MainActivity extends BaseActivity {
-    private LinearLayout root;
+    public static final String EXTRA_TAB = "tab";
+    public static final String TAB_TENDERS = "tenders";
+    public static final String TAB_NOTIFICATIONS = "notifications";
+
+    private ActivityMainBinding b;
+    private Fragment active;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER);
-        int p = Ui.dp(this, 24);
-        root.setPadding(p, p, p, p);
-        root.setBackgroundResource(R.color.aq_sand);
-        setContentView(root);
+        b = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(b.getRoot());
+
+        boolean b2b = TokenManager.get(this).canSeeTenders();
+        b.bottomNav.inflateMenu(b2b ? R.menu.bottom_nav_b2b : R.menu.bottom_nav_consumer);
+        b.bottomNav.setOnItemSelectedListener(item -> {
+            show(item.getItemId());
+            return true;
+        });
+
+        if (savedInstanceState == null) {
+            String tab = getIntent().getStringExtra(EXTRA_TAB);
+            int start = R.id.nav_home;
+            if (TAB_TENDERS.equals(tab) && b2b) start = R.id.nav_tenders;
+            if (TAB_NOTIFICATIONS.equals(tab)) start = R.id.nav_notifications;
+
+            b.bottomNav.getMenu().findItem(start).setChecked(true);
+            show(start);
+        } else {
+            for (Fragment f : getSupportFragmentManager().getFragments()) if (!f.isHidden()) active = f;
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        root.removeAllViews();
-        User u = TokenManager.get(this).getUser();
-
-        TextView title = new TextView(this);
-        title.setGravity(Gravity.CENTER);
-        title.setTextAppearance(R.style.TextAppearance_Aq_Title);
-        title.setText(u == null ? "أهلاً بك، أنت تتصفّح كزائر" : "أهلاً " + u.fullName + "\n" + Labels.of(Labels.ROLES, u.role));
-        root.addView(title);
-
-        if (u == null) {
-            button(getString(R.string.login), () -> AuthRouter.openLogin(this));
-            return;
-        }
-        button(getString(R.string.edit_profile), () -> startActivity(new Intent(this, EditProfileActivity.class)));
-        button(getString(R.string.change_password), () -> startActivity(new Intent(this, ChangePasswordActivity.class)));
-        if (TokenManager.Roles.PROPERTY_OWNER.equals(u.role)) {
-            button(getString(R.string.my_properties), () -> startActivity(new Intent(this, MyPropertiesActivity.class)));
-            button(getString(R.string.add_property), () -> startActivity(new Intent(this, PropertyFormActivity.class)));
-        }
-        if (TokenManager.Roles.PROJECT_OWNER.equals(u.role)) {
-            button(getString(R.string.new_tender), () -> startActivity(new Intent(this, TenderFormActivity.class)));
-        }
-        if (TokenManager.Roles.CONTRACTOR.equals(u.role)) {
-            button(getString(R.string.my_bids), () -> startActivity(new Intent(this, MyBidsActivity.class)));
-            button(getString(R.string.verification), () -> startActivity(new Intent(this, VerificationActivity.class)));
-        }
-        button(getString(R.string.logout), () -> AuthRouter.logout(this));
+        refreshBadge();
+        refreshUser();
     }
 
-    private void button(String text, Runnable action) {
-        MaterialButton btn = new MaterialButton(this);
-        btn.setText(text);
-        btn.setOnClickListener(v -> action.run());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = Ui.dp(this, 12);
-        root.addView(btn, lp);
+    private void refreshUser() {
+        TokenManager tm = TokenManager.get(this);
+        if (!tm.isLoggedIn()) return;
+        final User before = tm.getUser();
+        ApiClient.auth().me().enqueue(new ApiCallback<User>() {
+            @Override public void onSuccess(User u, PageMeta meta) {
+                tm.saveUser(u);
+                boolean b2bBefore = before != null && isB2b(before.role);
+                if (before != null && b2bBefore != isB2b(u.role)) recreate();
+            }
+
+            @Override public void onError(ApiError e) {
+                if ("ACCOUNT_SUSPENDED".equals(e.code) || "ACCOUNT_REJECTED".equals(e.code)) {
+                    tm.clear();
+                    startActivity(new Intent(MainActivity.this, LoginActivity.class)
+                            .putExtra(LoginActivity.EXTRA_MESSAGE, e.message)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                    finish();
+                }
+            }
+        });
+    }
+
+    private static boolean isB2b(String role) {
+        return TokenManager.Roles.PROJECT_OWNER.equals(role) || TokenManager.Roles.CONTRACTOR.equals(role) || TokenManager.Roles.ADMIN.equals(role);
+    }
+
+    public void selectTab(@IdRes int id) {
+        b.bottomNav.setSelectedItemId(id);
+    }
+
+    private void show(@IdRes int id) {
+        String tag = "tab_" + id;
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment f = fm.findFragmentByTag(tag);
+        FragmentTransaction tx = fm.beginTransaction().setReorderingAllowed(true);
+        if (active != null && active != f) tx.hide(active);
+        if (f == null) {
+            f = create(id);
+            tx.add(R.id.fragment_container, f, tag);
+        } else {
+            tx.show(f);
+        }
+        tx.commit();
+        active = f;
+    }
+
+    private Fragment create(@IdRes int id) {
+        if (id == R.id.nav_map) return new MapFragment();
+        if (id == R.id.nav_favorites) return new FavoritesFragment();
+        if (id == R.id.nav_tenders) return new TendersFragment();
+        if (id == R.id.nav_notifications) return new NotificationsFragment();
+        if (id == R.id.nav_profile) return new ProfileFragment();
+        return new HomeFragment();
+    }
+
+    public void refreshBadge() {
+        if (!TokenManager.get(this).isLoggedIn()) return;
+        ApiClient.notifications().unreadCount().enqueue(new ApiCallback<MessageResult>() {
+            @Override public void onSuccess(MessageResult r, PageMeta meta) {
+                int n = r == null || r.unread == null ? 0 : r.unread;
+                if (n > 0) {
+                    BadgeDrawable badge = b.bottomNav.getOrCreateBadge(R.id.nav_notifications);
+                    badge.setNumber(n);
+                    badge.setBackgroundColor(getColor(R.color.aq_gold));
+                    badge.setVisible(true);
+                } else {
+                    b.bottomNav.removeBadge(R.id.nav_notifications);
+                }
+            }
+
+            @Override public void onError(ApiError e) { }
+        });
     }
 }
