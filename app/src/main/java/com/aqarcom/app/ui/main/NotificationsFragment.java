@@ -26,8 +26,10 @@ import com.aqarcom.app.data.network.TokenManager;
 import com.aqarcom.app.databinding.FragmentListBinding;
 import com.aqarcom.app.databinding.ItemNotificationBinding;
 import com.aqarcom.app.ui.auth.AuthRouter;
+import com.aqarcom.app.ui.common.EndlessScroll;
 import com.aqarcom.app.ui.common.Fmt;
 import com.aqarcom.app.ui.common.StateView;
+import com.aqarcom.app.ui.common.Ui;
 import com.aqarcom.app.ui.property.PropertyDetailActivity;
 import com.aqarcom.app.ui.property.MyPropertiesActivity;
 import com.aqarcom.app.ui.tender.TenderDetailActivity;
@@ -40,6 +42,8 @@ public class NotificationsFragment extends Fragment {
     private StateView state;
     private final List<AppNotification> items = new ArrayList<>();
     private RecyclerView.Adapter<VH> adapter;
+    private EndlessScroll scroll;
+    private int page = 1;
 
     @Nullable
     @Override
@@ -64,24 +68,28 @@ public class NotificationsFragment extends Fragment {
         b.list.setLayoutManager(new LinearLayoutManager(requireContext()));
         b.list.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
         b.list.setAdapter(adapter);
+        scroll = new EndlessScroll() {
+            @Override public void loadMore() { load(false); }
+        };
+        b.list.addOnScrollListener(scroll);
         b.swipe.setColorSchemeResources(R.color.aq_blue, R.color.aq_gold);
-        b.swipe.setOnRefreshListener(this::load);
+        b.swipe.setOnRefreshListener(() -> load(true));
         return b.getRoot();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        if (!isHidden()) load();
+        if (!isHidden()) load(true);
     }
 
     @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
-        if (!hidden) load();
+        if (!hidden) load(true);
     }
 
-    private void load() {
+    private void load(boolean reset) {
         if (b == null) return;
         if (!TokenManager.get(requireContext()).isLoggedIn()) {
             b.swipe.setRefreshing(false);
@@ -89,14 +97,22 @@ public class NotificationsFragment extends Fragment {
                     getString(R.string.login), () -> AuthRouter.openLogin(requireContext()));
             return;
         }
-        if (items.isEmpty()) state.loading();
-        ApiClient.notifications().list(1, 50, null).enqueue(new ApiCallback<List<AppNotification>>() {
+        if (reset) {
+            page = 1;
+            scroll.reset();
+            if (items.isEmpty()) state.loading();
+        }
+        final int requested = page;
+        ApiClient.notifications().list(requested, 20, null).enqueue(new ApiCallback<List<AppNotification>>() {
             @Override public void onSuccess(List<AppNotification> list, PageMeta meta) {
                 if (b == null) return;
                 b.swipe.setRefreshing(false);
-                items.clear();
+                if (requested == 1) items.clear();
                 items.addAll(list);
                 adapter.notifyDataSetChanged();
+                page = requested + 1;
+                scroll.setLoading(false);
+                scroll.setHasMore(meta != null && meta.page < meta.totalPages);
                 if (items.isEmpty()) state.empty(R.drawable.ic_notifications, getString(R.string.no_notifications), null);
                 else state.hide();
                 badge();
@@ -105,7 +121,9 @@ public class NotificationsFragment extends Fragment {
             @Override public void onError(ApiError e) {
                 if (b == null) return;
                 b.swipe.setRefreshing(false);
-                state.error(e, NotificationsFragment.this::load);
+                scroll.setLoading(false);
+                if (items.isEmpty()) state.error(e, () -> load(true));
+                else Ui.error(b.getRoot(), e);
             }
         });
     }
@@ -167,7 +185,7 @@ public class NotificationsFragment extends Fragment {
 
     private void readAll() {
         ApiClient.notifications().markAllRead().enqueue(new ApiCallback<MessageResult>() {
-            @Override public void onSuccess(MessageResult r, PageMeta m) { load(); }
+            @Override public void onSuccess(MessageResult r, PageMeta m) { load(true); }
             @Override public void onError(ApiError e) { }
         });
     }
