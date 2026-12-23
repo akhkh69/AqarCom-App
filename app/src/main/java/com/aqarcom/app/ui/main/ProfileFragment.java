@@ -36,6 +36,8 @@ import com.aqarcom.app.ui.tender.MyBidsActivity;
 import com.aqarcom.app.ui.tender.TenderFormActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.Objects;
+
 public class ProfileFragment extends Fragment {
     private FragmentProfileBinding b;
 
@@ -71,7 +73,7 @@ public class ProfileFragment extends Fragment {
                 TokenManager.get(requireContext()).saveUser(u);
                 bind(u);
 
-                if (old != null && !old.role.equals(u.role)) requireActivity().recreate();
+                if (old != null && !Objects.equals(old.role, u.role)) requireActivity().recreate();
             }
             @Override public void onError(ApiError e) { }
         });
@@ -95,7 +97,7 @@ public class ProfileFragment extends Fragment {
             else b.tvVerification.setVisibility(View.GONE);
             b.tvPending.setVisibility(u.isPendingApproval() ? View.VISIBLE : View.GONE);
 
-            switch (u.role) {
+            switch (u.role == null ? "" : u.role) {
                 case TokenManager.Roles.PROPERTY_OWNER:
                     row(R.drawable.ic_home, getString(R.string.my_properties), () -> open(MyPropertiesActivity.class));
                     row(R.drawable.ic_add, getString(R.string.add_property), () -> open(PropertyFormActivity.class));
