@@ -459,6 +459,31 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <TextView
+                    android:id="@+id/tv_featured"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/bg_callout"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:padding="12dp"
+                    android:textColor="@color/aq_gold"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:drawableStartCompat="@drawable/ic_star"
+                    app:drawableTint="@color/aq_gold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_feature"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:backgroundTint="@color/aq_gold"
+                    android:text="@string/feature_listing"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_star" />
+
                 <LinearLayout
                     android:id="@+id/group_owner_actions"
                     android:layout_width="match_parent"

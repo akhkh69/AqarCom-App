@@ -220,4 +220,15 @@
     <string name="logout_confirm">هل تريد تسجيل الخروج؟</string>
     <string name="guest_profile_title">أنت تتصفح كزائر</string>
     <string name="guest_profile_message">أنشئ حساباً لحفظ المفضلة والتواصل مع المالكين ونشر الإعلانات</string>
+
+    <string name="feature_listing">ميّز إعلانك ليظهر أولاً</string>
+    <string name="feature_choose_plan">اختر مدة التمييز</string>
+    <string name="featured_badge">⭐ مميز</string>
+    <string name="featured_listing">إعلان مميز</string>
+    <string name="featured_until">إعلانك مميز حتى %1$s</string>
+    <string name="feature_activated">تم تمييز إعلانك حتى %1$s</string>
+    <string name="payment_processing">تم الدفع، جارٍ تفعيل التمييز…</string>
+    <string name="payment_pending">تم استلام الدفع، سيُفعَّل التمييز خلال لحظات</string>
+    <string name="payment_failed">لم تتم عملية الدفع</string>
+    <string name="payments_disabled">الدفع غير مفعّل حالياً</string>
 </resources>

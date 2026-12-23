@@ -28,6 +28,8 @@ public class Property {
     public boolean isFavorite;
     public boolean isMine;
     public Integer distanceMeters;
+    public boolean isFeatured;
+    public String featuredUntil;
     public int viewsCount;
     public String createdAt;
     public String updatedAt;

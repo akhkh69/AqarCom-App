@@ -6,6 +6,7 @@ import com.aqarcom.app.data.api.AdminApi;
 import com.aqarcom.app.data.api.AuthApi;
 import com.aqarcom.app.data.api.BidApi;
 import com.aqarcom.app.data.api.NotificationApi;
+import com.aqarcom.app.data.api.PaymentApi;
 import com.aqarcom.app.data.api.PropertyApi;
 import com.aqarcom.app.data.api.TenderApi;
 import com.aqarcom.app.data.api.UploadApi;
@@ -81,4 +82,5 @@ public final class ApiClient {
     public static VerificationApi verification() { return r().create(VerificationApi.class); }
     public static NotificationApi notifications() { return r().create(NotificationApi.class); }
     public static AdminApi admin() { return r().create(AdminApi.class); }
+    public static PaymentApi payments() { return r().create(PaymentApi.class); }
 }
