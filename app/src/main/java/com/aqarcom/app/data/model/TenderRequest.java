@@ -13,4 +13,5 @@ public class TenderRequest {
     public Integer priceWeight;
     public Integer durationWeight;
     public String deadline;
+    public String ownerId;
 }

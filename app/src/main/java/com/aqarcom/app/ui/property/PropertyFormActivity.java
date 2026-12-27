@@ -45,6 +45,7 @@ import okhttp3.RequestBody;
 
 public class PropertyFormActivity extends BaseActivity {
     private static final String EXTRA_ID = "id";
+    private static final String EXTRA_OWNER = "owner_id";
     private static final int MAX_PHOTOS = 10;
 
     private ActivityPropertyFormBinding b;
@@ -73,6 +74,10 @@ public class PropertyFormActivity extends BaseActivity {
 
     public static Intent editIntent(Context c, String id) {
         return new Intent(c, PropertyFormActivity.class).putExtra(EXTRA_ID, id);
+    }
+
+    public static Intent createIntent(Context c, String ownerId) {
+        return new Intent(c, PropertyFormActivity.class).putExtra(EXTRA_OWNER, ownerId);
     }
 
     @Override
@@ -154,6 +159,7 @@ public class PropertyFormActivity extends BaseActivity {
         Ui.clearErrors(b.tilTitle, b.tilType, b.tilPurpose, b.tilPrice, b.tilArea, b.tilCity);
         boolean ok = Ui.require(b.tilTitle, b.etTitle, getString(R.string.error_required));
         PropertyRequest r = new PropertyRequest();
+        if (editId == null) r.ownerId = getIntent().getStringExtra(EXTRA_OWNER);
         r.title = Ui.text(b.etTitle);
         r.description = Ui.text(b.etDescription);
         r.propertyType = Ui.dropdownKey(b.ddType, Labels.PROPERTY_TYPES);

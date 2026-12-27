@@ -16,4 +16,5 @@ public class PropertyRequest {
     public String address;
     public Double latitude;
     public Double longitude;
+    public String ownerId;
 }

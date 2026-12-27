@@ -26,6 +26,45 @@ public interface AdminApi {
     @GET("admin/users")
     Call<ApiResponse<List<User>>> users(@QueryMap Map<String, String> filters);
 
+    @GET("admin/users/{id}")
+    Call<ApiResponse<JsonObject>> user(@Path("id") String id);
+
+    @POST("admin/users")
+    Call<ApiResponse<User>> createUser(@Body AdminUserRequest body);
+
+    @PATCH("admin/users/{id}")
+    Call<ApiResponse<User>> updateUser(@Path("id") String id, @Body AdminUserRequest body);
+
+    @DELETE("admin/users/{id}")
+    Call<ApiResponse<JsonObject>> deleteUser(@Path("id") String id);
+
+    @POST("admin/users/{id}/password")
+    Call<ApiResponse<JsonObject>> setPassword(@Path("id") String id, @Body NewPasswordRequest body);
+
+    @POST("admin/users/{id}/{action}")
+    Call<ApiResponse<User>> userAction(@Path("id") String id, @Path("action") String action, @Body ReasonRequest body);
+
+    @POST("admin/users/{id}/role")
+    Call<ApiResponse<User>> changeRole(@Path("id") String id, @Body RoleRequest body);
+
+    @GET("admin/properties")
+    Call<ApiResponse<List<JsonObject>>> properties(@QueryMap Map<String, String> filters);
+
+    @GET("admin/tenders")
+    Call<ApiResponse<List<JsonObject>>> tenders(@QueryMap Map<String, String> filters);
+
+    @GET("admin/bids")
+    Call<ApiResponse<List<JsonObject>>> bids(@QueryMap Map<String, String> filters);
+
+    @PATCH("admin/bids/{id}")
+    Call<ApiResponse<JsonObject>> updateBid(@Path("id") String id, @Body BidRequest body);
+
+    @DELETE("admin/bids/{id}")
+    Call<ApiResponse<JsonObject>> deleteBid(@Path("id") String id);
+
+    @GET("admin/payments")
+    Call<ApiResponse<List<JsonObject>>> payments(@QueryMap Map<String, String> filters);
+
     @GET("admin/verifications")
     Call<ApiResponse<List<JsonObject>>> verifications(@Query("status") String status, @Query("page") Integer page);
 
@@ -38,4 +77,7 @@ public interface AdminApi {
 
     @POST("admin/verifications/{id}/decision")
     Call<ApiResponse<VerificationRequest>> decide(@Path("id") String id, @Body VerificationDecisionRequest body);
+
+    @DELETE("admin/verifications/{id}")
+    Call<ApiResponse<JsonObject>> deleteVerification(@Path("id") String id);
 }

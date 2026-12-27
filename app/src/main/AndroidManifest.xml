@@ -43,6 +43,15 @@
         <activity android:name=".ui.tender.ShortlistActivity" />
         <activity android:name=".ui.tender.MyBidsActivity" />
 
+        <activity android:name=".ui.admin.AdminHomeActivity" />
+        <activity android:name=".ui.admin.AdminUsersActivity" />
+        <activity android:name=".ui.admin.AdminUserActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.admin.AdminPropertiesActivity" />
+        <activity android:name=".ui.admin.AdminTendersActivity" />
+        <activity android:name=".ui.admin.AdminBidsActivity" />
+        <activity android:name=".ui.admin.AdminVerificationsActivity" />
+        <activity android:name=".ui.admin.AdminPaymentsActivity" />
+
         <activity android:name=".ui.account.VerificationActivity" />
         <activity android:name=".ui.account.EditProfileActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.account.ChangePasswordActivity" android:windowSoftInputMode="adjustResize" />

@@ -175,11 +175,12 @@ public class TenderDetailActivity extends BaseActivity implements BidBottomSheet
     }
 
     private void bindOwner(Tender t) {
-        b.groupOwner.setVisibility(t.isMine ? View.VISIBLE : View.GONE);
-        boolean editableDoc = t.isMine && ("draft".equals(t.status) || ("open".equals(t.status) && t.secondsRemaining > 0));
+        boolean manage = t.isMine || isAdmin();
+        b.groupOwner.setVisibility(manage ? View.VISIBLE : View.GONE);
+        boolean editableDoc = manage && ("draft".equals(t.status) || ("open".equals(t.status) && t.secondsRemaining > 0));
         b.btnUploadDoc.setVisibility(editableDoc ? View.VISIBLE : View.GONE);
         b.btnUploadDoc.setText(t.currentDocumentVersion == 0 ? R.string.choose_file : R.string.upload_new_version);
-        if (!t.isMine) return;
+        if (!manage) return;
 
         String s = t.status;
         String info;
@@ -200,6 +201,11 @@ public class TenderDetailActivity extends BaseActivity implements BidBottomSheet
         b.btnEditTender.setVisibility("draft".equals(s) || "open".equals(s) ? View.VISIBLE : View.GONE);
         b.btnExtend.setVisibility("open".equals(s) && !t.extensionUsed && t.secondsRemaining > 0 ? View.VISIBLE : View.GONE);
         b.btnCancelTender.setVisibility("draft".equals(s) || "open".equals(s) || "shortlist_ready".equals(s) ? View.VISIBLE : View.GONE);
+    }
+
+    private boolean isAdmin() {
+        User u = TokenManager.get(this).getUser();
+        return u != null && TokenManager.Roles.ADMIN.equals(u.role);
     }
 
     private void loadDocuments() {

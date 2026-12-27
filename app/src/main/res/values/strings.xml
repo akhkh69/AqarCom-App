@@ -231,4 +231,23 @@
     <string name="payment_pending">تم استلام الدفع، سيُفعَّل التمييز خلال لحظات</string>
     <string name="payment_failed">لم تتم عملية الدفع</string>
     <string name="payments_disabled">الدفع غير مفعّل حالياً</string>
+    <string name="search">بحث</string>
+    <string name="role">صفة الحساب</string>
+    <string name="verification_status">حالة التوثيق</string>
+    <string name="admin_dashboard">لوحة التحكم</string>
+    <string name="admin_stats">مؤشرات المنصة</string>
+    <string name="admin_manage">الإدارة</string>
+    <string name="admin_users">المستخدمون</string>
+    <string name="admin_properties">الإعلانات العقارية</string>
+    <string name="admin_tenders">المناقصات</string>
+    <string name="admin_bids">العروض</string>
+    <string name="admin_verifications">طلبات التوثيق</string>
+    <string name="admin_payments">المدفوعات</string>
+    <string name="admin_new_user">مستخدم جديد</string>
+    <string name="admin_edit_user">تعديل المستخدم</string>
+    <string name="admin_account_actions">إجراءات الحساب</string>
+    <string name="admin_set_password">تعيين كلمة مرور جديدة</string>
+    <string name="admin_delete_user">حذف الحساب نهائياً</string>
+    <string name="admin_pick_owner">اختر المالك</string>
+    <string name="admin_as_me">باسمي (مدير النظام)</string>
 </resources>

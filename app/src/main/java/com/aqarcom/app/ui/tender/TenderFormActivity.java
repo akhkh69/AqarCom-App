@@ -30,6 +30,7 @@ import java.util.Locale;
 
 public class TenderFormActivity extends BaseActivity {
     private static final String EXTRA_ID = "id";
+    private static final String EXTRA_OWNER = "owner_id";
 
     private ActivityTenderFormBinding b;
     private String editId;
@@ -54,6 +55,10 @@ public class TenderFormActivity extends BaseActivity {
 
     public static Intent editIntent(Context c, String id) {
         return new Intent(c, TenderFormActivity.class).putExtra(EXTRA_ID, id);
+    }
+
+    public static Intent createIntent(Context c, String ownerId) {
+        return new Intent(c, TenderFormActivity.class).putExtra(EXTRA_OWNER, ownerId);
     }
 
     @Override
@@ -129,6 +134,7 @@ public class TenderFormActivity extends BaseActivity {
         Ui.clearErrors(b.tilTitle, b.tilType);
         boolean ok = Ui.require(b.tilTitle, b.etTitle, getString(R.string.error_required));
         TenderRequest r = new TenderRequest();
+        if (editId == null) r.ownerId = getIntent().getStringExtra(EXTRA_OWNER);
         r.title = Ui.text(b.etTitle);
         r.description = Ui.text(b.etDescription);
         r.tenderType = Ui.dropdownKey(b.ddType, Labels.TENDER_TYPES);

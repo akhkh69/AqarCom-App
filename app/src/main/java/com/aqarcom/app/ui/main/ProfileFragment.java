@@ -25,6 +25,7 @@ import com.aqarcom.app.databinding.ItemMenuRowBinding;
 import com.aqarcom.app.ui.account.ChangePasswordActivity;
 import com.aqarcom.app.ui.account.EditProfileActivity;
 import com.aqarcom.app.ui.account.VerificationActivity;
+import com.aqarcom.app.ui.admin.AdminHomeActivity;
 import com.aqarcom.app.ui.auth.AuthRouter;
 import com.aqarcom.app.ui.auth.LoginActivity;
 import com.aqarcom.app.ui.auth.RegisterActivity;
@@ -105,6 +106,9 @@ public class ProfileFragment extends Fragment {
                 case TokenManager.Roles.CONTRACTOR:
                     row(R.drawable.ic_gavel, getString(R.string.my_bids), () -> open(MyBidsActivity.class));
                     row(R.drawable.ic_verified, getString(R.string.verification), () -> open(VerificationActivity.class));
+                    break;
+                case TokenManager.Roles.ADMIN:
+                    row(R.drawable.ic_tune, getString(R.string.admin_dashboard), () -> open(AdminHomeActivity.class));
                     break;
                 default:
                     break;
