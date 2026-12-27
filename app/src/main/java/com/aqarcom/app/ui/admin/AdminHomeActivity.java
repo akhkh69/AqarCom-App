@@ -36,6 +36,10 @@ public class AdminHomeActivity extends BaseActivity {
         row(R.drawable.ic_list, getString(R.string.admin_bids), AdminBidsActivity.class);
         row(R.drawable.ic_verified, getString(R.string.admin_verifications), AdminVerificationsActivity.class);
         row(R.drawable.ic_star, getString(R.string.admin_payments), AdminPaymentsActivity.class);
+        row(R.drawable.ic_description, "طلبات إخراج القيد", () -> startActivity(AdminServiceRequestsActivity.typeIntent(this, "registry_extract")));
+        row(R.drawable.ic_list, "كل طلبات الخدمات العقارية", AdminServiceRequestsActivity.class);
+        row(R.drawable.ic_map, "المناطق العقارية والأسعار", AdminZonesActivity.class);
+        row(R.drawable.ic_tune, "أسعار الخدمات ونسبة الضريبة", () -> ServiceSettingsDialog.show(this, b.getRoot()));
     }
 
     @Override
@@ -45,10 +49,14 @@ public class AdminHomeActivity extends BaseActivity {
     }
 
     private void row(@DrawableRes int icon, String label, Class<?> target) {
+        row(icon, label, () -> startActivity(new Intent(this, target)));
+    }
+
+    private void row(@DrawableRes int icon, String label, Runnable action) {
         ItemMenuRowBinding r = ItemMenuRowBinding.inflate(getLayoutInflater(), b.menuContainer, true);
         r.ivIcon.setImageResource(icon);
         r.tvLabel.setText(label);
-        r.getRoot().setOnClickListener(v -> startActivity(new Intent(this, target)));
+        r.getRoot().setOnClickListener(v -> action.run());
     }
 
     private void loadStats() {
@@ -69,6 +77,9 @@ public class AdminHomeActivity extends BaseActivity {
                         "متعهدون موثّقون: " + Js.count(s, "users", "contractorsByVerification", "verified"), AdminVerificationsActivity.class);
                 stat(Js.count(s, "users", "newLast30Days"), "حسابات جديدة",
                         "آخر 30 يوماً", AdminUsersActivity.class);
+                int pending = Js.count(s, "services", "pendingExtracts");
+                ItemAdminStatBinding x = stat(pending, "إخراج قيد بانتظار ملف", "طلبات مدفوعة تحتاج رفع الملف", AdminServiceRequestsActivity.class);
+                x.getRoot().setOnClickListener(v -> startActivity(AdminServiceRequestsActivity.typeIntent(AdminHomeActivity.this, "registry_extract")));
             }
 
             @Override public void onError(ApiError e) {
@@ -78,12 +89,13 @@ public class AdminHomeActivity extends BaseActivity {
         });
     }
 
-    private void stat(int value, String label, String hint, Class<?> target) {
+    private ItemAdminStatBinding stat(int value, String label, String hint, Class<?> target) {
         ItemAdminStatBinding s = ItemAdminStatBinding.inflate(getLayoutInflater(), b.gridStats, false);
         s.tvValue.setText(Fmt.number(value));
         s.tvLabel.setText(label);
         s.tvHint.setText(hint);
         s.getRoot().setOnClickListener(v -> startActivity(new Intent(this, target)));
         b.gridStats.addView(s.getRoot());
+        return s;
     }
 }

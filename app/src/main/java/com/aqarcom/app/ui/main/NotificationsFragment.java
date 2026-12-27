@@ -165,7 +165,9 @@ public class NotificationsFragment extends Fragment {
         String type = n.type == null ? "" : n.type;
 
         if (type.startsWith("account_") || type.startsWith("verification_") || "role_changed".equals(type)) refreshMe();
-        if (n.data != null && n.data.has("tenderId")) {
+        if (n.data != null && n.data.has("serviceRequestId")) {
+            startActivity(com.aqarcom.app.ui.services.ServiceRequestActivity.intent(requireContext(), n.data.get("serviceRequestId").getAsString()));
+        } else if (n.data != null && n.data.has("tenderId")) {
             startActivity(TenderDetailActivity.intent(requireContext(), n.data.get("tenderId").getAsString()));
         } else if (n.data != null && n.data.has("targetType") && "property".equals(n.data.get("targetType").getAsString())) {
             startActivity(PropertyDetailActivity.intent(requireContext(), n.data.get("targetId").getAsString()));

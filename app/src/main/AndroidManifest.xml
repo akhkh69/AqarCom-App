@@ -51,6 +51,13 @@
         <activity android:name=".ui.admin.AdminBidsActivity" />
         <activity android:name=".ui.admin.AdminVerificationsActivity" />
         <activity android:name=".ui.admin.AdminPaymentsActivity" />
+        <activity android:name=".ui.admin.AdminServiceRequestsActivity" />
+        <activity android:name=".ui.admin.AdminZonesActivity" />
+
+        <activity android:name=".ui.services.ServicesActivity" />
+        <activity android:name=".ui.services.ServiceFormActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.services.ServiceRequestActivity" />
+        <activity android:name=".ui.services.MyServiceRequestsActivity" />
 
         <activity android:name=".ui.account.VerificationActivity" />
         <activity android:name=".ui.account.EditProfileActivity" android:windowSoftInputMode="adjustResize" />

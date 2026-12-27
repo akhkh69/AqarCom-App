@@ -83,10 +83,10 @@ public class AdminVerificationsActivity extends AdminListActivity<JsonObject> {
         if ("pending".equals(Js.str(r, "status"))) {
             labels.add("قبول التوثيق");
             actions.add(() -> Ui.confirm(this, "قبول التوثيق", "سيظهر المتعهد بشارة «موثّق».", getString(R.string.confirm),
-                    () -> ApiClient.admin().decide(id, new VerificationDecisionRequest("approved", null)).enqueue(after("تم قبول التوثيق"))));
+                    () -> ApiClient.admin().decide(id, new VerificationDecisionRequest("approve", null)).enqueue(after("تم قبول التوثيق"))));
             labels.add("رفض التوثيق");
             actions.add(() -> Ui.prompt(this, "رفض التوثيق", "سبب الرفض (يصل للمتعهد)", true,
-                    reason -> ApiClient.admin().decide(id, new VerificationDecisionRequest("rejected", reason)).enqueue(after("تم رفض الطلب"))));
+                    reason -> ApiClient.admin().decide(id, new VerificationDecisionRequest("reject", reason)).enqueue(after("تم رفض الطلب"))));
         }
         if (Js.str(r, "contractor") != null) {
             labels.add("فتح حساب المتعهد");

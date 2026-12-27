@@ -6,6 +6,8 @@ import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
 
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.*;
@@ -80,4 +82,35 @@ public interface AdminApi {
 
     @DELETE("admin/verifications/{id}")
     Call<ApiResponse<JsonObject>> deleteVerification(@Path("id") String id);
+
+    @GET("admin/service-settings")
+    Call<ApiResponse<ServiceSettings>> serviceSettings();
+
+    @PATCH("admin/service-settings")
+    Call<ApiResponse<ServiceSettings>> updateServiceSettings(@Body ServiceSettingsRequest body);
+
+    @GET("admin/zones")
+    Call<ApiResponse<List<RealEstateZone>>> zones(@QueryMap Map<String, String> filters);
+
+    @POST("admin/zones")
+    Call<ApiResponse<RealEstateZone>> createZone(@Body RealEstateZone body);
+
+    @PATCH("admin/zones/{id}")
+    Call<ApiResponse<RealEstateZone>> updateZone(@Path("id") String id, @Body RealEstateZone body);
+
+    @DELETE("admin/zones/{id}")
+    Call<ApiResponse<JsonObject>> deleteZone(@Path("id") String id);
+
+    @GET("admin/service-requests")
+    Call<ApiResponse<List<ServiceRequest>>> serviceRequests(@QueryMap Map<String, String> filters);
+
+    @Multipart
+    @POST("admin/service-requests/{id}/document")
+    Call<ApiResponse<ServiceRequest>> uploadExtract(@Path("id") String id, @Part MultipartBody.Part file, @Part("note") RequestBody note);
+
+    @POST("admin/service-requests/{id}/reject")
+    Call<ApiResponse<ServiceRequest>> rejectServiceRequest(@Path("id") String id, @Body ReasonRequest body);
+
+    @PATCH("admin/service-requests/{id}/market-value")
+    Call<ApiResponse<ServiceRequest>> adjustMarketValue(@Path("id") String id, @Body MarketValueRequest body);
 }

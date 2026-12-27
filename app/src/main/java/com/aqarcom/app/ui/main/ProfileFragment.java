@@ -26,6 +26,7 @@ import com.aqarcom.app.ui.account.ChangePasswordActivity;
 import com.aqarcom.app.ui.account.EditProfileActivity;
 import com.aqarcom.app.ui.account.VerificationActivity;
 import com.aqarcom.app.ui.admin.AdminHomeActivity;
+import com.aqarcom.app.ui.services.ServicesActivity;
 import com.aqarcom.app.ui.auth.AuthRouter;
 import com.aqarcom.app.ui.auth.LoginActivity;
 import com.aqarcom.app.ui.auth.RegisterActivity;
@@ -112,6 +113,7 @@ public class ProfileFragment extends Fragment {
                 default:
                     break;
             }
+            row(R.drawable.ic_description, getString(R.string.services_title), () -> open(ServicesActivity.class));
             if (TokenManager.get(requireContext()).canSeeTenders()) {
                 row(R.drawable.ic_favorite, getString(R.string.nav_favorites), () -> open(FavoritesActivity.class));
             }
