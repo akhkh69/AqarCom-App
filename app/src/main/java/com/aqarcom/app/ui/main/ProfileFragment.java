@@ -96,10 +96,9 @@ public class ProfileFragment extends Fragment {
 
             switch (u.role == null ? "" : u.role) {
                 case TokenManager.Roles.PROPERTY_OWNER:
+                case TokenManager.Roles.PROJECT_OWNER:
                     row(R.drawable.ic_home, getString(R.string.my_properties), () -> open(MyPropertiesActivity.class));
                     row(R.drawable.ic_add, getString(R.string.add_property), () -> open(PropertyFormActivity.class));
-                    break;
-                case TokenManager.Roles.PROJECT_OWNER:
                     row(R.drawable.ic_gavel, getString(R.string.my_tenders), () -> ((MainActivity) requireActivity()).selectTab(R.id.nav_tenders));
                     row(R.drawable.ic_add, getString(R.string.new_tender), () -> open(TenderFormActivity.class));
                     break;

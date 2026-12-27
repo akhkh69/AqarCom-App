@@ -198,10 +198,12 @@ public class AdminUserActivity extends BaseActivity {
         if ("suspended".equals(s)) action(R.drawable.ic_check, "إعادة تفعيل الحساب", false, () -> statusAction("reactivate", false));
         action(R.drawable.ic_person, "تغيير صفة الحساب", false, this::changeRole);
         action(R.drawable.ic_lock, getString(R.string.admin_set_password), false, this::setPassword);
-        if ("property_owner".equals(user.role)) action(R.drawable.ic_home, "إعلانات هذا المالك", false,
-                () -> startActivity(AdminPropertiesActivity.ownerIntent(this, user.id, user.fullName)));
-        if ("project_owner".equals(user.role)) action(R.drawable.ic_gavel, "مناقصات هذا المستخدم", false,
-                () -> startActivity(AdminTendersActivity.ownerIntent(this, user.id, user.fullName)));
+        if ("property_owner".equals(user.role) || "project_owner".equals(user.role)) {
+            action(R.drawable.ic_home, "إعلانات هذا المستخدم", false,
+                    () -> startActivity(AdminPropertiesActivity.ownerIntent(this, user.id, user.fullName)));
+            action(R.drawable.ic_gavel, "مناقصات هذا المستخدم", false,
+                    () -> startActivity(AdminTendersActivity.ownerIntent(this, user.id, user.fullName)));
+        }
         if ("contractor".equals(user.role)) action(R.drawable.ic_list, "عروض هذا المتعهد", false,
                 () -> startActivity(AdminBidsActivity.contractorIntent(this, user.id, user.fullName)));
         action(R.drawable.ic_delete, getString(R.string.admin_delete_user), true, this::deleteUser);

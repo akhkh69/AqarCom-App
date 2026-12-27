@@ -48,7 +48,12 @@ public class TokenManager {
 
     public boolean canSeeTenders() {
         User u = getUser();
-        return u != null && (Roles.PROJECT_OWNER.equals(u.role) || Roles.CONTRACTOR.equals(u.role) || Roles.ADMIN.equals(u.role));
+        return u != null && (isPublisher() || Roles.CONTRACTOR.equals(u.role) || Roles.ADMIN.equals(u.role));
+    }
+
+    public boolean isPublisher() {
+        User u = getUser();
+        return u != null && (Roles.PROPERTY_OWNER.equals(u.role) || Roles.PROJECT_OWNER.equals(u.role));
     }
 
     public void clear() { prefs.edit().clear().apply(); }

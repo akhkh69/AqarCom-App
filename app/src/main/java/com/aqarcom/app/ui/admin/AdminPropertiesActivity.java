@@ -96,7 +96,7 @@ public class AdminPropertiesActivity extends AdminListActivity<JsonObject> {
     @Override protected String addLabel() { return getString(R.string.add_property); }
 
     @Override protected void onAdd() {
-        OwnerPicker.pick(this, b.getRoot(), "property_owner", ownerId -> startActivity(PropertyFormActivity.createIntent(this, ownerId)));
+        OwnerPicker.pick(this, b.getRoot(), ownerId -> startActivity(PropertyFormActivity.createIntent(this, ownerId)));
     }
 
     @Override protected int emptyIcon() { return R.drawable.ic_home; }

@@ -94,7 +94,7 @@ public class AdminTendersActivity extends AdminListActivity<JsonObject> {
     @Override protected String addLabel() { return getString(R.string.new_tender); }
 
     @Override protected void onAdd() {
-        OwnerPicker.pick(this, b.getRoot(), "project_owner", ownerId -> startActivity(TenderFormActivity.createIntent(this, ownerId)));
+        OwnerPicker.pick(this, b.getRoot(), ownerId -> startActivity(TenderFormActivity.createIntent(this, ownerId)));
     }
 
     @Override protected int emptyIcon() { return R.drawable.ic_gavel; }

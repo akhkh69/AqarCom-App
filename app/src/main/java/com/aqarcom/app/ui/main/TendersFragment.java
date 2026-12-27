@@ -57,9 +57,9 @@ public class TendersFragment extends Fragment implements TenderAdapter.Listener 
         b.swipe.setOnRefreshListener(() -> load(true));
 
         User u = TokenManager.get(requireContext()).getUser();
-        boolean projectOwner = u != null && TokenManager.Roles.PROJECT_OWNER.equals(u.role);
-        b.toggleScope.setVisibility(projectOwner ? View.VISIBLE : View.GONE);
-        b.fabNew.setVisibility(projectOwner ? View.VISIBLE : View.GONE);
+        boolean publisher = TokenManager.get(requireContext()).isPublisher();
+        b.toggleScope.setVisibility(publisher ? View.VISIBLE : View.GONE);
+        b.fabNew.setVisibility(publisher ? View.VISIBLE : View.GONE);
         b.fabNew.setOnClickListener(v -> startActivity(new Intent(requireContext(), TenderFormActivity.class)));
         b.toggleScope.addOnButtonCheckedListener((g, id, checked) -> {
             if (!checked) return;

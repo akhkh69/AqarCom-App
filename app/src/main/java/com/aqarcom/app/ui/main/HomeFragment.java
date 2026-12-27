@@ -72,7 +72,7 @@ public class HomeFragment extends Fragment implements FilterBottomSheet.Host, Pr
 
         User u = TokenManager.get(requireContext()).getUser();
         if (u != null) b.tvGreeting.setText("أهلاً " + u.fullName);
-        boolean canPublish = u != null && (TokenManager.Roles.PROPERTY_OWNER.equals(u.role) || TokenManager.Roles.ADMIN.equals(u.role));
+        boolean canPublish = TokenManager.get(requireContext()).isPublisher() || (u != null && TokenManager.Roles.ADMIN.equals(u.role));
         b.fabAdd.setVisibility(canPublish ? View.VISIBLE : View.GONE);
         b.fabAdd.setOnClickListener(v -> startActivity(new Intent(requireContext(), PropertyFormActivity.class)));
 
